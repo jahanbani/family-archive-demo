@@ -3,7 +3,11 @@ const words = {
   fa: {skip:"رفتن به محتوا",brand:"آرشیو خانواده",tree:"درخت خانوادگی",people:"افراد",review:"بررسی",join:"پیوستن به خانواده",share:"اشتراک‌گذاری درخت",local:"درخت واردشدهٔ من",chartHint:"برای دیدن داستان هر فرد، او را انتخاب کنید.",find:"یافتن یک نفر",selected:"فرد انتخاب‌شده",directory:"افراد این درخت",searchHint:"به فارسی یا انگلیسی جست‌وجو کنید.",reviewTitle:"بررسی تغییرات",reviewHint:"هر پیشنهاد را یکی دیگر از اعضای خانواده بررسی می‌کند.",acting:"نقش آزمایشی",history:"تاریخچهٔ فعالیت",prototype:"نمونهٔ تعاملی · تغییرات فقط در این مرورگر ذخیره می‌شوند",reset:"بازنشانی فعالیت آزمایشی",sample:"خانوادهٔ نمونه",private:"درخت خانوادگی محلی",demoFamily:"خانوادهٔ درویشی",localFamily:"درخت خانوادهٔ من",count:"نفر",familyCount:"رکورد خانوادگی",parents:"والدین",generation:"نسل انتخاب‌شده",children:"فرزندان",profile:"نمایهٔ فرد",birth:"تولد",place:"مکان",unknown:"ثبت نشده",suggest:"پیشنهاد ویرایش",focus:"تمرکز روی فرد",allResults:"کسی با این مشخصات یافت نشد.",noReview:"پیشنهادی در انتظار بررسی نیست.",noHistory:"تصمیم‌ها در این بخش نمایش داده می‌شوند.",approve:"تأیید",reject:"رد",approved:"تأیید شد",rejected:"رد شد",pending:"در انتظار",requestedBy:"پیشنهاد از",decidedBy:"بررسی از",before:"فعلی",after:"پیشنهادی",joinTitle:"پیوستن به خانواده",joinHint:"با کد خانواده درخواست عضویت بدهید. در این نمونه کد DA-1948 را امتحان کنید.",code:"کد خانواده",request:"درخواست دسترسی",invalid:"این کد خانواده معتبر نیست.",joinPending:"درخواست دسترسی شما در انتظار بررسی است.",joinApproved:"عضویت تأیید شد.",shareTitle:"اشتراک‌گذاری درخت نمونه",shareHint:"این پیوند فقط‌خواندنی را ارسال کنید تا دیگران درخت نمونه را ببینند و تغییر پیشنهاد کنند.",guest:"درخت نمونهٔ به‌اشتراک‌گذاشته‌شده",copy:"کپی پیوند",copied:"پیوند کپی شد.",copyFailed:"برای کپی، پیوند را انتخاب کنید.",proposal:"پیشنهاد تغییر",nameField:"نام",placeField:"مکان",storyField:"داستان",submit:"ارسال برای تأیید",submitted:"پیشنهاد برای تأیید ارسال شد.",requiresOther:"عضو دیگری باید این پیشنهاد را بررسی کند.",requestItem:"درخواست عضویت",requester:"مهمان",reviewerMina:"مینا",reviewerNavid:"نوید",before:"فعلی",after:"پیشنهادی",localOnly:"درخت شما فقط در این رایانه در دسترس است.",conflict:"این بخش پس از ارسال پیشنهاد تغییر کرده است. پیشنهاد را رد کنید و پیشنهاد تازه‌ای بفرستید.",zoomIn:"بزرگ‌نمایی",zoomOut:"کوچک‌نمایی",resetZoom:"بازنشانی بزرگ‌نمایی",close:"بستن",confirmReset:"فعالیت آزمایشی این درخت بازنشانی شود؟",resetDone:"فعالیت آزمایشی بازنشانی شد.",localFailed:"درخت واردشده در دسترس نیست. پیش‌نمایش محلی را باز کنید.",backToSample:"درخت نمونه"}
 };
 
+Object.assign(words.en,{branch:"Branch",whole:"Whole tree",wholeHint:"See every person. Zoom in or choose a profile to explore.",fitTree:"Fit tree",fullscreen:"Fullscreen",exitFullscreen:"Exit fullscreen"});
+Object.assign(words.fa,{branch:"شاخه",whole:"همهٔ درخت",wholeHint:"همهٔ افراد را ببینید. برای بررسی، بزرگ‌نمایی کنید یا فردی را انتخاب کنید.",fitTree:"جا دادن درخت",fullscreen:"تمام‌صفحه",exitFullscreen:"خروج از تمام‌صفحه"});
+
 const iconPaths = {
+  fullscreen:'<path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/>',
   tree:'<rect x="9" y="2.5" width="6" height="5" rx="1"/><rect x="2" y="16.5" width="6" height="5" rx="1"/><rect x="16" y="16.5" width="6" height="5" rx="1"/><path d="M12 7.5v5M5 16.5v-4h14v4"/>',
   people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M17 5a3 3 0 0 1 0 6m1 3a4 4 0 0 1 3 4v2"/>',
   check:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
@@ -41,6 +45,10 @@ let view = "tree";
 let focusId;
 let selectedId;
 let zoom = 1;
+let treeMode = params.get("view") === "whole" || isLocal ? "whole" : "branch";
+let expanded = false;
+let wholeLayout;
+let wholeFit = true;
 let actor = "mina";
 let toastTimeout;
 let changes;
@@ -117,7 +125,7 @@ function translate() {
   $("language").textContent = language === "fa" ? "English" : "فارسی";
   $("language").lang = language === "fa" ? "en" : "fa";
   $("language").setAttribute("aria-label",$("language").textContent);
-  for (const [id,key] of [["zoom-out","zoomOut"],["zoom-in","zoomIn"],["zoom-reset","resetZoom"],["close-dialog","close"]]) $(id).setAttribute("aria-label",t(key));
+  for (const [id,key] of [["zoom-out","zoomOut"],["zoom-in","zoomIn"],["zoom-reset","fitTree"],["close-dialog","close"]]) $(id).setAttribute("aria-label",t(key));
   $("workspace-status").textContent = t(isLocal ? "private" : isGuest ? "guest" : "sample");
   $("family-name").textContent = t(isLocal ? "localFamily" : "demoFamily");
   $("family-meta").textContent = formatNumber(data.people.length) + " " + t("count") + "  ·  " + formatNumber(data.families.length) + " " + t("familyCount");
@@ -141,6 +149,7 @@ function showView(next) {
   refresh();
 }
 function refresh() {
+  updateChartControls();
   const pending = changes.filter(change => change.status === "pending").length;
   $("review-count").textContent = formatNumber(pending);
   $("review-count").hidden = pending === 0;
@@ -158,12 +167,208 @@ function neighborhood(id) {
   const children = unique(branches.flatMap(family => family.children)).filter(value => ![id,...parents,...partners,...siblings].includes(value));
   return {rows:[parents,[...partners,id,...siblings],children],origin,branches};
 }
+function updateChartControls() {
+  const whole = treeMode === "whole";
+  $("branch-mode").setAttribute("aria-pressed",String(!whole));
+  $("whole-mode").setAttribute("aria-pressed",String(whole));
+  document.querySelector("[data-t=chartHint]").textContent = t(whole ? "wholeHint" : "chartHint");
+  $("fullscreen").setAttribute("aria-label",t(expanded ? "exitFullscreen" : "fullscreen"));
+  $("fullscreen").title = t(expanded ? "exitFullscreen" : "fullscreen");
+  $("zoom-reset").title = t("fitTree");
+  $("chart").classList.toggle("chart-whole",whole);
+}
+function setTreeMode(mode) {
+  treeMode = mode;
+  zoom = 1;
+  wholeFit = true;
+  refresh();
+  requestAnimationFrame(fitTree);
+}
+async function toggleFullscreen() {
+  const chart = $("chart");
+  if (expanded) return exitChartFullscreen();
+  try {
+    if (chart.requestFullscreen) {
+      await chart.requestFullscreen();
+      return;
+    }
+  } catch { /* Embedded or mobile browsers may deny native fullscreen. */ }
+  setExpanded(true);
+}
+async function exitChartFullscreen() {
+  if (document.fullscreenElement === $("chart")) {
+    await document.exitFullscreen();
+  } else if (expanded) {
+    setExpanded(false);
+  }
+}
+function setExpanded(value) {
+  if (expanded === value) return;
+  expanded = value;
+  $("chart").classList.toggle("chart-expanded",value);
+  document.body.classList.toggle("is-chart-expanded",value);
+  updateChartControls();
+  requestAnimationFrame(()=>{if(view==="tree"){drawTree();fitTree();}});
+}
 function fitTree() {
+  if (treeMode === "whole" && wholeFit) {
+    $("diagram").scrollTo(0,0);
+    return;
+  }
   const selected = $("scene").querySelector(".node.is-selected");
   if (!selected) return;
   $("diagram").scrollLeft = selected.offsetLeft + selected.offsetWidth/2 - $("diagram").clientWidth/2;
 }
+function buildWholeLayout() {
+  const ids = data.people.map(person=>person.id);
+  const groups = new Map(ids.map(id=>[id,id]));
+  function representative(id) {
+    let root = id;
+    while (groups.get(root) !== root) root = groups.get(root);
+    while (id !== root) { const next=groups.get(id); groups.set(id,root); id=next; }
+    return root;
+  }
+  for (const family of data.families) {
+    const parents = family.parents.filter(id=>groups.has(id));
+    if (parents.length) for (const id of parents.slice(1)) groups.set(representative(id),representative(parents[0]));
+  }
+  const members = new Map();
+  for (const id of ids) {
+    const group = representative(id);
+    if (!members.has(group)) members.set(group,[]);
+    members.get(group).push(id);
+  }
+  const outgoing = new Map([...members.keys()].map(id=>[id,new Set()]));
+  const incoming = new Map([...members.keys()].map(id=>[id,new Set()]));
+  const familyLinks = [];
+  for (const family of data.families) {
+    const parents = [...new Set(family.parents.filter(id=>groups.has(id)))];
+    const children = [...new Set(family.children.filter(id=>groups.has(id)))];
+    familyLinks.push({parents,children});
+    for (const parent of parents) for (const child of children) {
+      const from=representative(parent);
+      const to=representative(child);
+      if (from===to) continue;
+      outgoing.get(from).add(to);
+      incoming.get(to).add(from);
+    }
+  }
+  const degrees = new Map([...incoming].map(([id, parents])=>[id,parents.size]));
+  const pending = new Set(members.keys());
+  const ready = [...pending].filter(id=>!degrees.get(id));
+  const generation = new Map([...pending].map(id=>[id,0]));
+  while (pending.size) {
+    // If the data contains a generational loop, break it for layout only.
+    const id = ready.shift() ?? pending.values().next().value;
+    if (!pending.delete(id)) continue;
+    for (const child of outgoing.get(id)) if (pending.has(child)) {
+      generation.set(child,Math.max(generation.get(child),generation.get(id)+1));
+      degrees.set(child,degrees.get(child)-1);
+      if (!degrees.get(child)) ready.push(child);
+    }
+  }
+  const rows = [];
+  const centers = new Map();
+  for (const [group,depth] of generation) (rows[depth] ??= []).push(group);
+  rows.forEach(groupsInRow=>{
+    const order = group=>{
+      const centersOfParents = [...incoming.get(group)].map(id=>centers.get(id)).filter(Number.isFinite);
+      return centersOfParents.length ? centersOfParents.reduce((a,b)=>a+b,0)/centersOfParents.length : Infinity;
+    };
+    groupsInRow.sort((a,b)=>order(a)-order(b));
+    groupsInRow.forEach((id,i)=>centers.set(id,(i+.5)/groupsInRow.length));
+  });
+  const personRows = rows.map(row=>(row ?? []).flatMap(group=>members.get(group)));
+  return {rows:personRows,familyLinks};
+}
+function drawWholeTree() {
+  wholeLayout ??= buildWholeLayout();
+  const {rows,familyLinks} = wholeLayout;
+  const scene = $("scene");
+  const diagram = $("diagram");
+  const cell = 149, rowHeight = 105, margin = 20;
+  const naturalWidth = Math.max(...rows.map(row=>row.length))*cell+margin*2;
+  const naturalHeight = rows.length*rowHeight+margin*2;
+  const fit = Math.min(1,(diagram.clientWidth-6)/naturalWidth,(diagram.clientHeight-6)/naturalHeight);
+  const scale = wholeFit ? fit : zoom;
+  const width = Math.max(diagram.clientWidth,Math.ceil(naturalWidth*scale));
+  const height = Math.max(diagram.clientHeight,Math.ceil(naturalHeight*scale));
+  scene.style.width = width+"px";
+  scene.style.height = height+"px";
+  scene.replaceChildren();
+  const dpr = Math.min(devicePixelRatio || 1,2);
+  const canvas = create("canvas");
+  const bitmapScale = Math.min(dpr,7000/width,7000/height);
+  canvas.width = Math.ceil(width*bitmapScale);
+  canvas.height = Math.ceil(height*bitmapScale);
+  canvas.style.width = width+"px";
+  canvas.style.height = height+"px";
+  scene.append(canvas);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(bitmapScale,bitmapScale);
+  ctx.strokeStyle = "#829d8a";
+  ctx.lineWidth = Math.max(.55,1.55*scale);
+  const nodeWidth=134*scale, nodeHeight=53*scale;
+  const positions=new Map();
+  rows.forEach((row,index)=>{
+    const ordered=language==="fa" ? [...row].reverse() : row;
+    ordered.forEach((id,column)=>{
+      const x=width/2+(column-(row.length-1)/2)*cell*scale;
+      const y=(height-naturalHeight*scale)/2+(margin+index*rowHeight+30)*scale;
+      positions.set(id,{x,y,index});
+      const person=personById(id);
+      const name=localized(person.n);
+      const node=button("","node whole-node"+(id===selectedId?" is-selected":""),()=>{
+        selectedId=id;
+        scene.querySelectorAll(".node").forEach(item=>{
+          const selected=item.dataset.person===selectedId;
+          item.classList.toggle("is-selected",selected);
+          item.setAttribute("aria-pressed",String(selected));
+        });
+        renderProfile();
+        if (!expanded && matchMedia("(max-width: 800px)").matches) $("profile").scrollIntoView({block:"nearest"});
+      });
+      node.dataset.person=id;
+      node.dir=language==="fa"?"rtl":"ltr";
+      node.setAttribute("aria-label",name);
+      node.setAttribute("aria-pressed",String(id===selectedId));
+      node.title=name;
+      node.style.cssText="left:"+(x-nodeWidth/2)+"px;top:"+y+"px;width:"+nodeWidth+"px;height:"+nodeHeight+"px;font-size:"+Math.max(3.9,14*scale)+"px;--node-zoom:"+scale;
+      const content=create("span","node-content");
+      content.append(create("span","node-name",name));
+      if(scale>=.53 && person.born)content.append(create("span","node-date",year(person.born)));
+      if(scale>=.63)node.append(avatar(person));
+      node.append(content);
+      scene.append(node);
+    });
+  });
+  ctx.beginPath();
+  for (const family of familyLinks) {
+    const parents=family.parents.map(id=>positions.get(id));
+    const children=family.children.map(id=>positions.get(id));
+    if (!parents.length) continue;
+    if(parents.length===2 && parents[0].index===parents[1].index && Math.abs(parents[0].x-parents[1].x)<cell*scale*1.1){
+      const [left,right]=parents.map(p=>p.x).sort((a,b)=>a-b);
+      ctx.moveTo(left+nodeWidth/2,parents[0].y+nodeHeight/2);
+      ctx.lineTo(right-nodeWidth/2,parents[0].y+nodeHeight/2);
+    }
+    if (!children.length) continue;
+    const startY=Math.max(...parents.map(p=>p.y))+nodeHeight;
+    const nearestY=Math.min(...children.map(p=>p.y));
+    const lineY=startY+(nearestY-startY)*.44;
+    const columns=[...parents,...children].map(p=>p.x);
+    for(const parent of parents){ctx.moveTo(parent.x,parent.y+nodeHeight);ctx.lineTo(parent.x,lineY);}
+    ctx.moveTo(Math.min(...columns),lineY);
+    ctx.lineTo(Math.max(...columns),lineY);
+    for(const child of children){ctx.moveTo(child.x,lineY);ctx.lineTo(child.x,child.y);}
+  }
+  ctx.stroke();
+  $("zoom-value").textContent=formatNumber(Math.round(scale*100))+"%";
+  return scale;
+}
 function drawTree() {
+  if (treeMode==="whole") return drawWholeTree();
+
   const scene = $("scene");
   const diagram = $("diagram");
   const {rows,origin,branches} = neighborhood(focusId);
@@ -286,11 +491,12 @@ function renderProfile() {
     body.append(paragraph);
   }
   body.append(button(t("suggest"),"primary",()=>openProposal(person),"edit"));
-  if (focusId !== selectedId) body.append(button(t("focus"),"quiet",()=>focusPerson(selectedId),"fit"));
+  if (treeMode==="whole" || focusId !== selectedId) body.append(button(t("focus"),"quiet",()=>focusPerson(selectedId,true),"fit"));
   target.replaceChildren(hero,body);
 }
 function normalize(value) { return value.normalize("NFKC").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064b-\u065f\u200c]/g,"").trim(); }
-function focusPerson(id) {
+function focusPerson(id,branch=false) {
+  if(branch)treeMode="branch";
   selectedId=id;
   focusId=id;
   showView("tree");
@@ -453,19 +659,37 @@ async function init() {
   $("join").onclick=openJoin;
   $("share").onclick=openShare;
   $("close-dialog").onclick=()=>$("dialog").close();
-  $("find-person").onclick=()=>{showView("people");$("search").focus();};
+  $("find-person").onclick=async()=>{
+    if (expanded) await exitChartFullscreen();
+    showView("people");
+    $("search").focus();
+  };
   $("search").oninput=renderPeople;
   $("actor").onchange=()=>{actor=$("actor").value;renderReview();};
   $("reset").hidden=isGuest;
   $("reset").onclick=()=>{if(confirm(t("confirmReset"))){changes=pendingSeed();persist();toast(t("resetDone"));}};
-  function setZoom(value){zoom=Math.max(.58,Math.min(1.65,value));drawTree();fitTree();}
-  $("zoom-out").onclick=()=>setZoom(zoom-.13);
-  $("zoom-in").onclick=()=>setZoom(zoom+.13);
-  $("zoom-reset").onclick=()=>setZoom(1);
-  let lastWidth;
+  function adjustZoom(multiplier) {
+    const base = treeMode==="whole" && wholeFit ? drawWholeTree() : zoom;
+    wholeFit=false;
+    zoom=Math.max(treeMode==="whole"?.06:.58,Math.min(2,base*multiplier));
+    drawTree();
+    fitTree();
+  }
+  $("zoom-out").onclick=()=>adjustZoom(1/1.30);
+  $("zoom-in").onclick=()=>adjustZoom(1.30);
+  $("zoom-reset").onclick=()=>{zoom=1;wholeFit=true;drawTree();fitTree();};
+  $("branch-mode").onclick=()=>setTreeMode("branch");
+  $("whole-mode").onclick=()=>setTreeMode("whole");
+  $("fullscreen").onclick=toggleFullscreen;
+  document.addEventListener("fullscreenchange",()=>setExpanded(document.fullscreenElement===$("chart")));
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape" && expanded) exitChartFullscreen();
+  });
+  let lastSize;
   new ResizeObserver(entries=>{
-    const width=entries[0].contentRect.width;
-    if(view==="tree" && width && width!==lastWidth){lastWidth=width;drawTree();fitTree();}
+    const {width,height}=entries[0].contentRect;
+    const size=width+"x"+height;
+    if(view==="tree" && width && height && size!==lastSize){lastSize=size;drawTree();fitTree();}
   }).observe($("diagram"));
   translate();
   showView("tree");

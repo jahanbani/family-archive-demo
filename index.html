@@ -30,12 +30,12 @@
   </div>
   <div id="workspace">
     <div id="tree-view" class="tree-layout">
-      <section class="chart panel" aria-labelledby="chart-title">
-        <div class="chart-head"><div><h2 id="chart-title" data-t="tree">Family tree</h2><p data-t="chartHint">Select a person to explore their story.</p></div><button type="button" id="find-person" class="outline small"><span data-icon="search"></span><span data-t="find">Find a person</span></button></div>
+      <section class="chart panel" id="chart" aria-labelledby="chart-title">
+        <div class="chart-head"><div><h2 id="chart-title" data-t="tree">Family tree</h2><p data-t="chartHint">Select a person to explore their story.</p></div><div class="chart-actions"><div class="view-toggle" role="group"><button type="button" id="branch-mode" aria-pressed="true" data-t="branch">Branch</button><button type="button" id="whole-mode" aria-pressed="false" data-t="whole">Whole tree</button></div><button type="button" id="find-person" class="outline small"><span data-icon="search"></span><span data-t="find">Find a person</span></button><button type="button" id="fullscreen" class="outline small" aria-label="Fullscreen"><span data-icon="fullscreen"></span></button></div></div>
         <div class="diagram" id="diagram" aria-label="Family relationships">
           <div class="scene" id="scene"></div>
         </div>
-        <div class="chart-footer"><div class="legend"><span class="legend-dot"></span><span data-t="selected">Selected person</span></div><div class="zoom"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-value">100%</span><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-reset" aria-label="Reset zoom"><span data-icon="fit"></span></button></div></div>
+        <div class="chart-footer"><div class="legend"><span class="legend-dot"></span><span data-t="selected">Selected person</span></div><div class="zoom"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-value">100%</span><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-reset" aria-label="Fit tree"><span data-icon="fit"></span></button></div></div>
       </section>
       <aside class="panel profile" id="profile" aria-label="Person profile"></aside>
     </div>
