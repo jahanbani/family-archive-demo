@@ -8,6 +8,7 @@ Object.assign(words.fa,{branch:"شاخه",whole:"همهٔ درخت",wholeHint:"�
 
 const iconPaths = {
   fullscreen:'<path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/>',
+  exitFullscreen:'<path d="M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5"/>',
   tree:'<rect x="9" y="2.5" width="6" height="5" rx="1"/><rect x="2" y="16.5" width="6" height="5" rx="1"/><rect x="16" y="16.5" width="6" height="5" rx="1"/><path d="M12 7.5v5M5 16.5v-4h14v4"/>',
   people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M17 5a3 3 0 0 1 0 6m1 3a4 4 0 0 1 3 4v2"/>',
   check:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
@@ -49,6 +50,7 @@ let treeMode = params.get("view") === "whole" || isLocal ? "whole" : "branch";
 let expanded = false;
 let wholeLayout;
 let wholeFit = true;
+let wholeFitScale = 1;
 let actor = "mina";
 let toastTimeout;
 let changes;
@@ -187,13 +189,10 @@ function setTreeMode(mode) {
 async function toggleFullscreen() {
   const chart = $("chart");
   if (expanded) return exitChartFullscreen();
-  try {
-    if (chart.requestFullscreen) {
-      await chart.requestFullscreen();
-      return;
-    }
-  } catch { /* Embedded or mobile browsers may deny native fullscreen. */ }
   setExpanded(true);
+  try {
+    await chart.requestFullscreen?.();
+  } catch { /* Keep the chart expanded within the browser viewport. */ }
 }
 async function exitChartFullscreen() {
   if (document.fullscreenElement === $("chart")) {
@@ -207,6 +206,7 @@ function setExpanded(value) {
   expanded = value;
   $("chart").classList.toggle("chart-expanded",value);
   document.body.classList.toggle("is-chart-expanded",value);
+  $("fullscreen").firstElementChild.innerHTML = svg(value ? "exitFullscreen" : "fullscreen");
   updateChartControls();
   requestAnimationFrame(()=>{if(view==="tree"){drawTree();fitTree();}});
 }
@@ -289,8 +289,8 @@ function drawWholeTree() {
   const cell = 149, rowHeight = 105, margin = 20;
   const naturalWidth = Math.max(...rows.map(row=>row.length))*cell+margin*2;
   const naturalHeight = rows.length*rowHeight+margin*2;
-  const fit = Math.min(1,(diagram.clientWidth-6)/naturalWidth,(diagram.clientHeight-6)/naturalHeight);
-  const scale = wholeFit ? fit : zoom;
+  wholeFitScale = Math.min(1,(diagram.clientWidth-6)/naturalWidth,(diagram.clientHeight-6)/naturalHeight);
+  const scale = wholeFit ? wholeFitScale : zoom;
   const width = Math.max(diagram.clientWidth,Math.ceil(naturalWidth*scale));
   const height = Math.max(diagram.clientHeight,Math.ceil(naturalHeight*scale));
   scene.style.width = width+"px";
@@ -364,7 +364,6 @@ function drawWholeTree() {
   }
   ctx.stroke();
   $("zoom-value").textContent=formatNumber(Math.round(scale*100))+"%";
-  return scale;
 }
 function drawTree() {
   if (treeMode==="whole") return drawWholeTree();
@@ -496,7 +495,11 @@ function renderProfile() {
 }
 function normalize(value) { return value.normalize("NFKC").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064b-\u065f\u200c]/g,"").trim(); }
 function focusPerson(id,branch=false) {
-  if(branch)treeMode="branch";
+  if(branch && treeMode==="whole") {
+    treeMode="branch";
+    zoom=1;
+    wholeFit=true;
+  }
   selectedId=id;
   focusId=id;
   showView("tree");
@@ -668,20 +671,55 @@ async function init() {
   $("actor").onchange=()=>{actor=$("actor").value;renderReview();};
   $("reset").hidden=isGuest;
   $("reset").onclick=()=>{if(confirm(t("confirmReset"))){changes=pendingSeed();persist();toast(t("resetDone"));}};
-  function adjustZoom(multiplier) {
-    const base = treeMode==="whole" && wholeFit ? drawWholeTree() : zoom;
+  const diagram = $("diagram");
+  const scene = $("scene");
+  function adjustZoom(multiplier,point) {
+    const whole = treeMode==="whole";
+    const base = whole && wholeFit ? wholeFitScale : zoom;
+    const minimum = whole ? Math.min(.06,wholeFitScale) : .58;
+    const next = Math.max(minimum,Math.min(2,base*multiplier));
+    if (next === base) return;
+    const x = point && diagram.scrollLeft + point.x - scene.offsetWidth / 2;
+    const y = point && diagram.scrollTop + point.y - scene.offsetHeight / 2;
     wholeFit=false;
-    zoom=Math.max(treeMode==="whole"?.06:.58,Math.min(2,base*multiplier));
+    zoom=next;
     drawTree();
-    fitTree();
+    if (point) {
+      diagram.scrollTo(scene.offsetWidth/2+x*zoom/base-point.x,scene.offsetHeight/2+y*zoom/base-point.y);
+    } else {
+      fitTree();
+    }
   }
+  let wheelFrame = 0;
+  let wheelDelta = 0;
+  let wheelPoint;
+  diagram.addEventListener("wheel",event=>{
+    if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY)<=Math.abs(event.deltaX)) return;
+    event.preventDefault();
+    const bounds = diagram.getBoundingClientRect();
+    const units = event.deltaMode===1 ? 16 : event.deltaMode===2 ? diagram.clientHeight : 1;
+    wheelDelta += event.deltaY * units;
+    wheelPoint = {x:event.clientX-bounds.left,y:event.clientY-bounds.top};
+    if (wheelFrame) return;
+    wheelFrame = requestAnimationFrame(()=>{
+      const multiplier = Math.exp(-Math.max(-250,Math.min(250,wheelDelta))/350);
+      wheelFrame = wheelDelta = 0;
+      if (view==="tree") adjustZoom(multiplier,wheelPoint);
+    });
+  },{passive:false});
   $("zoom-out").onclick=()=>adjustZoom(1/1.30);
   $("zoom-in").onclick=()=>adjustZoom(1.30);
   $("zoom-reset").onclick=()=>{zoom=1;wholeFit=true;drawTree();fitTree();};
   $("branch-mode").onclick=()=>setTreeMode("branch");
   $("whole-mode").onclick=()=>setTreeMode("whole");
   $("fullscreen").onclick=toggleFullscreen;
-  document.addEventListener("fullscreenchange",()=>setExpanded(document.fullscreenElement===$("chart")));
+  document.addEventListener("fullscreenchange",()=>{
+    if (document.fullscreenElement === $("chart")) {
+      if (!expanded) exitChartFullscreen();
+    } else {
+      setExpanded(false);
+    }
+  });
   document.addEventListener("keydown",event=>{
     if(event.key==="Escape" && expanded) exitChartFullscreen();
   });
@@ -690,7 +728,7 @@ async function init() {
     const {width,height}=entries[0].contentRect;
     const size=width+"x"+height;
     if(view==="tree" && width && height && size!==lastSize){lastSize=size;drawTree();fitTree();}
-  }).observe($("diagram"));
+  }).observe(diagram);
   translate();
   showView("tree");
   requestAnimationFrame(fitTree);
