@@ -3,8 +3,8 @@ const words = {
   fa: {skip:"رفتن به محتوا",brand:"آرشیو خانواده",tree:"درخت خانوادگی",people:"افراد",review:"بررسی",join:"پیوستن به خانواده",share:"اشتراک‌گذاری درخت",local:"درخت واردشدهٔ من",chartHint:"برای دیدن داستان هر فرد، او را انتخاب کنید.",find:"یافتن یک نفر",selected:"فرد انتخاب‌شده",directory:"افراد این درخت",searchHint:"به فارسی یا انگلیسی جست‌وجو کنید.",reviewTitle:"بررسی تغییرات",reviewHint:"هر پیشنهاد را یکی دیگر از اعضای خانواده بررسی می‌کند.",acting:"نقش آزمایشی",history:"تاریخچهٔ فعالیت",prototype:"نمونهٔ تعاملی · تغییرات فقط در این مرورگر ذخیره می‌شوند",reset:"بازنشانی فعالیت آزمایشی",sample:"خانوادهٔ نمونه",private:"درخت خانوادگی محلی",demoFamily:"خانوادهٔ درویشی",localFamily:"درخت خانوادهٔ من",count:"نفر",familyCount:"رکورد خانوادگی",parents:"والدین",generation:"نسل انتخاب‌شده",children:"فرزندان",profile:"نمایهٔ فرد",birth:"تولد",place:"مکان",unknown:"ثبت نشده",suggest:"پیشنهاد ویرایش",focus:"تمرکز روی فرد",allResults:"کسی با این مشخصات یافت نشد.",noReview:"پیشنهادی در انتظار بررسی نیست.",noHistory:"تصمیم‌ها در این بخش نمایش داده می‌شوند.",approve:"تأیید",reject:"رد",approved:"تأیید شد",rejected:"رد شد",pending:"در انتظار",requestedBy:"پیشنهاد از",decidedBy:"بررسی از",before:"فعلی",after:"پیشنهادی",joinTitle:"پیوستن به خانواده",joinHint:"با کد خانواده درخواست عضویت بدهید. در این نمونه کد DA-1948 را امتحان کنید.",code:"کد خانواده",request:"درخواست دسترسی",invalid:"این کد خانواده معتبر نیست.",joinPending:"درخواست دسترسی شما در انتظار بررسی است.",joinApproved:"عضویت تأیید شد.",shareTitle:"اشتراک‌گذاری درخت نمونه",shareHint:"این پیوند فقط‌خواندنی را ارسال کنید تا دیگران درخت نمونه را ببینند و تغییر پیشنهاد کنند.",guest:"درخت نمونهٔ به‌اشتراک‌گذاشته‌شده",copy:"کپی پیوند",copied:"پیوند کپی شد.",copyFailed:"برای کپی، پیوند را انتخاب کنید.",proposal:"پیشنهاد تغییر",nameField:"نام",placeField:"مکان",storyField:"داستان",submit:"ارسال برای تأیید",submitted:"پیشنهاد برای تأیید ارسال شد.",requiresOther:"عضو دیگری باید این پیشنهاد را بررسی کند.",requestItem:"درخواست عضویت",requester:"مهمان",reviewerMina:"مینا",reviewerNavid:"نوید",before:"فعلی",after:"پیشنهادی",localOnly:"درخت شما فقط در این رایانه در دسترس است.",conflict:"این بخش پس از ارسال پیشنهاد تغییر کرده است. پیشنهاد را رد کنید و پیشنهاد تازه‌ای بفرستید.",zoomIn:"بزرگ‌نمایی",zoomOut:"کوچک‌نمایی",resetZoom:"بازنشانی بزرگ‌نمایی",close:"بستن",confirmReset:"فعالیت آزمایشی این درخت بازنشانی شود؟",resetDone:"فعالیت آزمایشی بازنشانی شد.",localFailed:"درخت واردشده در دسترس نیست. پیش‌نمایش محلی را باز کنید.",backToSample:"درخت نمونه"}
 };
 
-Object.assign(words.en,{branch:"Branch",whole:"Whole tree",wholeHint:"See every person. Zoom in or choose a profile to explore.",fitTree:"Fit tree",fullscreen:"Fullscreen",exitFullscreen:"Exit fullscreen"});
-Object.assign(words.fa,{branch:"شاخه",whole:"همهٔ درخت",wholeHint:"همهٔ افراد را ببینید. برای بررسی، بزرگ‌نمایی کنید یا فردی را انتخاب کنید.",fitTree:"جا دادن درخت",fullscreen:"تمام‌صفحه",exitFullscreen:"خروج از تمام‌صفحه"});
+Object.assign(words.en,{branch:"Branch",whole:"Whole tree",wholeHint:"Select a person to highlight their family lines. Gaps mark crossings.",fitTree:"Fit tree",fullscreen:"Fullscreen",exitFullscreen:"Exit fullscreen"});
+Object.assign(words.fa,{branch:"شاخه",whole:"همهٔ درخت",wholeHint:"فردی را انتخاب کنید تا خط‌های خانواده‌اش پررنگ شوند. فاصله‌ها محل تقاطع خط‌ها را نشان می‌دهند.",fitTree:"جا دادن درخت",fullscreen:"تمام‌صفحه",exitFullscreen:"خروج از تمام‌صفحه"});
 
 const iconPaths = {
   fullscreen:'<path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/>',
@@ -48,6 +48,7 @@ let selectedId;
 let zoom = 1;
 let treeMode = params.get("view") === "whole" || isLocal ? "whole" : "branch";
 let expanded = false;
+let chartResizeFrame = 0;
 let wholeLayout;
 let wholeFit = true;
 let wholeFitScale = 1;
@@ -176,6 +177,7 @@ function updateChartControls() {
   document.querySelector("[data-t=chartHint]").textContent = t(whole ? "wholeHint" : "chartHint");
   $("fullscreen").setAttribute("aria-label",t(expanded ? "exitFullscreen" : "fullscreen"));
   $("fullscreen").title = t(expanded ? "exitFullscreen" : "fullscreen");
+  $("fullscreen-label").textContent = $("fullscreen").title;
   $("zoom-reset").title = t("fitTree");
   $("chart").classList.toggle("chart-whole",whole);
 }
@@ -186,20 +188,19 @@ function setTreeMode(mode) {
   refresh();
   requestAnimationFrame(fitTree);
 }
-async function toggleFullscreen() {
-  const chart = $("chart");
+function toggleFullscreen() {
   if (expanded) return exitChartFullscreen();
+  const screen = $("chart-screen");
+  screen.append($("chart"));
+  screen.showModal();
   setExpanded(true);
-  try {
-    await chart.requestFullscreen?.();
-  } catch { /* Keep the chart expanded within the browser viewport. */ }
+  $("fullscreen").focus({preventScroll:true});
 }
-async function exitChartFullscreen() {
-  if (document.fullscreenElement === $("chart")) {
-    await document.exitFullscreen();
-  } else if (expanded) {
-    setExpanded(false);
-  }
+function exitChartFullscreen() {
+  $("chart-screen").close();
+  $("tree-view").prepend($("chart"));
+  setExpanded(false);
+  $("fullscreen").focus({preventScroll:true});
 }
 function setExpanded(value) {
   if (expanded === value) return;
@@ -208,7 +209,17 @@ function setExpanded(value) {
   document.body.classList.toggle("is-chart-expanded",value);
   $("fullscreen").firstElementChild.innerHTML = svg(value ? "exitFullscreen" : "fullscreen");
   updateChartControls();
-  requestAnimationFrame(()=>{if(view==="tree"){drawTree();fitTree();}});
+  scheduleChartResize();
+}
+function scheduleChartResize() {
+  if (chartResizeFrame) return;
+  chartResizeFrame = requestAnimationFrame(()=>{
+    chartResizeFrame = 0;
+    if (view==="tree") {
+      drawTree();
+      fitTree();
+    }
+  });
 }
 function fitTree() {
   if (treeMode === "whole" && wholeFit) {
@@ -219,6 +230,59 @@ function fitTree() {
   if (!selected) return;
   $("diagram").scrollLeft = selected.offsetLeft + selected.offsetWidth/2 - $("diagram").clientWidth/2;
 }
+function enableMousePan(diagram) {
+  let pan;
+  let suppressClick = false;
+  diagram.addEventListener("pointerdown",event=>{
+    suppressClick = false;
+    if (event.pointerType!=="mouse" || event.button!==0) return;
+    const bounds = diagram.getBoundingClientRect();
+    if (event.clientX-bounds.left-diagram.clientLeft>=diagram.clientWidth ||
+        event.clientY-bounds.top-diagram.clientTop>=diagram.clientHeight) return;
+    pan = {
+      id:event.pointerId,
+      x:event.clientX,
+      y:event.clientY,
+      left:diagram.scrollLeft,
+      top:diagram.scrollTop,
+      moved:false
+    };
+  });
+  window.addEventListener("pointermove",event=>{
+    if (pan?.id!==event.pointerId) return;
+    if (!(event.buttons & 1)) return endPan(event);
+    const dx = event.clientX-pan.x;
+    const dy = event.clientY-pan.y;
+    if (!pan.moved) {
+      if (Math.hypot(dx,dy)<5) return;
+      pan.moved = true;
+      diagram.setPointerCapture(event.pointerId);
+      diagram.classList.add("is-panning");
+    }
+    diagram.scrollTo(pan.left-dx,pan.top-dy);
+  });
+  function endPan(event) {
+    if (pan?.id!==event.pointerId) return;
+    suppressClick = pan.moved;
+    pan = undefined;
+    diagram.classList.remove("is-panning");
+  }
+  window.addEventListener("pointerup",endPan);
+  window.addEventListener("pointercancel",endPan);
+  diagram.addEventListener("lostpointercapture",endPan);
+  diagram.addEventListener("dragstart",event=>event.preventDefault());
+  diagram.addEventListener("click",event=>{
+    if (suppressClick && event.detail) {
+      suppressClick = false;
+      event.stopPropagation();
+    }
+  },true);
+}
+
+const wholeCardWidth = 134;
+const wholePairStep = 149;
+const wholeRowHeight = 164;
+
 function buildWholeLayout() {
   const ids = data.people.map(person=>person.id);
   const groups = new Map(ids.map(id=>[id,id]));
@@ -267,35 +331,182 @@ function buildWholeLayout() {
       if (!degrees.get(child)) ready.push(child);
     }
   }
-  const rows = [];
+  const origins = new Map();
+  for (const family of familyLinks) for (const id of family.children) {
+    const group = representative(id);
+    if (!family.parents.length) continue;
+    if (!origins.has(group)) origins.set(group,[]);
+    origins.get(group).push(family);
+  }
+  const groupedRows = [];
+  for (const [group,depth] of generation) {
+    const clusterMap = groupedRows[depth] ??= new Map();
+    // Keep couples intact. Use the origin with the most siblings in this generation.
+    const sameRowChildren = family=>family.children.filter(id=>generation.get(representative(id))===depth).length;
+    const origin = origins.get(group)?.reduce((best,family)=>sameRowChildren(family)>sameRowChildren(best)?family:best);
+    const key = origin ?? group;
+    if (!clusterMap.has(key)) clusterMap.set(key,[]);
+    clusterMap.get(key).push(group);
+  }
+  const rows = groupedRows.map(row=>[...row.values()]);
   const centers = new Map();
-  for (const [group,depth] of generation) (rows[depth] ??= []).push(group);
-  rows.forEach(groupsInRow=>{
-    const order = group=>{
-      const centersOfParents = [...incoming.get(group)].map(id=>centers.get(id)).filter(Number.isFinite);
-      return centersOfParents.length ? centersOfParents.reduce((a,b)=>a+b,0)/centersOfParents.length : Infinity;
+  function updateCenters(row) {
+    const groups = row.flat();
+    groups.forEach((group,index)=>centers.set(group,(index+.5)/groups.length));
+  }
+  rows.forEach(updateCenters);
+  function orderRow(row,neighbors) {
+    const groupOrder = group=>{
+      const positions = [...neighbors.get(group)].map(id=>centers.get(id)).filter(Number.isFinite);
+      return positions.length ? positions.reduce((sum,x)=>sum+x,0)/positions.length : centers.get(group);
     };
-    groupsInRow.sort((a,b)=>order(a)-order(b));
-    groupsInRow.forEach((id,i)=>centers.set(id,(i+.5)/groupsInRow.length));
+    for (const cluster of row) cluster.sort((a,b)=>groupOrder(a)-groupOrder(b));
+    const clusterOrder = cluster=>cluster.reduce((sum,group)=>sum+groupOrder(group),0)/cluster.length;
+    row.sort((a,b)=>clusterOrder(a)-clusterOrder(b));
+    updateCenters(row);
+  }
+  // Order the same sibling groups by their children and parents to reduce long crossovers.
+  for (let pass=0;pass<2;pass++) {
+    [...rows].reverse().forEach(row=>orderRow(row,outgoing));
+    rows.forEach(row=>orderRow(row,incoming));
+  }
+  const personRows = rows.map(row=>{
+    let width = 0;
+    const positions = row.flatMap((cluster,clusterIndex)=>{
+      if (clusterIndex) width += 102;
+      return cluster.flatMap((group,groupIndex)=>{
+        if (groupIndex) width += 44;
+        return members.get(group).map((id,index)=>{
+          if (index) width += wholePairStep-wholeCardWidth;
+          const x = width+wholeCardWidth/2;
+          width += wholeCardWidth;
+          return {id,x};
+        });
+      });
+    });
+    return {width,positions};
   });
-  const personRows = rows.map(row=>(row ?? []).flatMap(group=>members.get(group)));
   return {rows:personRows,familyLinks};
 }
+const relationshipColors = ["#28634f","#785093","#14658a","#a45323","#9a4361","#56662b","#4c5598","#8e5a20"];
+
+function reserveLane(lanes,start,end) {
+  const available = lanes.findIndex(ranges=>ranges.every(range=>range.end<start || range.start>end));
+  const lane = available === -1 ? lanes.length : available;
+  (lanes[lane] ??= []).push({start,end});
+  return lane;
+}
+
+function wholeTreeRoutes(familyLinks,positions,scale,cell,nodeWidth,nodeHeight,rowHeight) {
+  const byRow = new Map();
+  const byColumn = new Map();
+  const horizontals = [];
+  const routes = familyLinks.map((family,index)=>{
+    const parents = family.parents.map(id=>positions.get(id));
+    const children = family.children.map(id=>positions.get(id));
+    const color = relationshipColors[index % relationshipColors.length];
+    const route = {color,people:[...family.parents,...family.children],horizontal:[],vertical:[]};
+    if (!parents.length) return route;
+
+    if (parents.length===2 && parents[0].index===parents[1].index && Math.abs(parents[0].x-parents[1].x)<cell*scale*1.1) {
+      const [left,right] = parents.map(parent=>parent.x).sort((a,b)=>a-b);
+      route.horizontal.push({left:left+nodeWidth/2,right:right-nodeWidth/2,y:parents[0].y+nodeHeight/2});
+    }
+    if (!children.length) return route;
+
+    const firstChild = children.reduce((first,child)=>child.y<first.y?child:first);
+    if (!byRow.has(firstChild.index)) byRow.set(firstChild.index,[]);
+    const lanes = byRow.get(firstChild.index);
+    const ports = [
+      ...parents.map(parent=>({x:parent.x,y:parent.y+nodeHeight})),
+      ...children.map(child=>({x:child.x,y:child.y}))
+    ];
+    const columns = ports.map(port=>port.x);
+    // Include room for offset ports when checking whether two runs share a lane.
+    const lane = reserveLane(lanes,Math.min(...columns)-20*scale,Math.max(...columns)+20*scale);
+    route.run = {ports,lanes,lane,firstChild};
+    return route;
+  });
+  for (const route of routes) {
+    const run = route.run;
+    if (run) {
+      const gap = rowHeight*scale-nodeHeight;
+      const y = run.firstChild.y-gap+(run.lane+1)*gap/(run.lanes.length+1);
+      const ports = new Map();
+      for (const port of run.ports) {
+        if (!ports.has(port.x)) ports.set(port.x,[]);
+        ports.get(port.x).push(port.y);
+      }
+      const columns = [];
+      for (const [center,ends] of ports) {
+        if (!byColumn.has(center)) byColumn.set(center,[]);
+        const top = Math.min(y,...ends), bottom = Math.max(y,...ends);
+        const lane = reserveLane(byColumn.get(center),top,bottom);
+        const offset = lane % 2 ? (lane+1)/2 : -lane/2;
+        const x = center+offset*5*scale;
+        columns.push(x);
+        route.vertical.push({x,top,bottom});
+      }
+      route.horizontal.push({left:Math.min(...columns),right:Math.max(...columns),y});
+    }
+    for (const segment of route.horizontal) horizontals.push({...segment,route});
+  }
+  const crossingGap = Math.max(1.3,2.8*scale);
+  for (const route of routes) for (const vertical of route.vertical) {
+    vertical.crossings = horizontals.filter(line=>line.route!==route &&
+      line.left<vertical.x && vertical.x<line.right &&
+      vertical.top+crossingGap<line.y && line.y<vertical.bottom-crossingGap
+    ).map(line=>line.y).sort((a,b)=>a-b);
+  }
+  return {routes,crossingGap};
+}
+
+function paintWholeConnections(ctx,layout,width,height,scale) {
+  ctx.clearRect(0,0,width,height);
+  const {routes,crossingGap} = layout;
+  for (const route of routes) {
+    const selected = route.people.includes(selectedId);
+    ctx.strokeStyle = route.color;
+    ctx.globalAlpha = selected ? 1 : .7;
+    ctx.lineWidth = selected ? Math.max(1.15,2.4*scale) : Math.max(.65,1.45*scale);
+    ctx.beginPath();
+    for (const {left,right,y} of route.horizontal) {
+      ctx.moveTo(left,y);
+      ctx.lineTo(right,y);
+    }
+    for (const {x,top,bottom,crossings} of route.vertical) {
+      let start = top;
+      // Break the vertical stroke at unrelated crossings. Family junctions stay connected.
+      for (const y of crossings) {
+        if (start<y-crossingGap) {
+          ctx.moveTo(x,start);
+          ctx.lineTo(x,y-crossingGap);
+        }
+        start = y+crossingGap;
+      }
+      ctx.moveTo(x,start);
+      ctx.lineTo(x,bottom);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawWholeTree() {
   wholeLayout ??= buildWholeLayout();
   const {rows,familyLinks} = wholeLayout;
   const scene = $("scene");
   const diagram = $("diagram");
-  const cell = 149, rowHeight = 105, margin = 20;
-  const naturalWidth = Math.max(...rows.map(row=>row.length))*cell+margin*2;
-  const naturalHeight = rows.length*rowHeight+margin*2;
+  const margin = 20;
+  const naturalWidth = Math.max(...rows.map(row=>row.width))+margin*2;
+  const naturalHeight = (rows.length-1)*wholeRowHeight+53+margin*2;
   wholeFitScale = Math.min(1,(diagram.clientWidth-6)/naturalWidth,(diagram.clientHeight-6)/naturalHeight);
   const scale = wholeFit ? wholeFitScale : zoom;
   const width = Math.max(diagram.clientWidth,Math.ceil(naturalWidth*scale));
   const height = Math.max(diagram.clientHeight,Math.ceil(naturalHeight*scale));
   scene.style.width = width+"px";
   scene.style.height = height+"px";
-  scene.replaceChildren();
+  const fragment = document.createDocumentFragment();
   const dpr = Math.min(devicePixelRatio || 1,2);
   const canvas = create("canvas");
   const bitmapScale = Math.min(dpr,7000/width,7000/height);
@@ -303,18 +514,17 @@ function drawWholeTree() {
   canvas.height = Math.ceil(height*bitmapScale);
   canvas.style.width = width+"px";
   canvas.style.height = height+"px";
-  scene.append(canvas);
+  fragment.append(canvas);
   const ctx = canvas.getContext("2d");
   ctx.scale(bitmapScale,bitmapScale);
-  ctx.strokeStyle = "#829d8a";
-  ctx.lineWidth = Math.max(.55,1.55*scale);
-  const nodeWidth=134*scale, nodeHeight=53*scale;
+  const nodeWidth=wholeCardWidth*scale, nodeHeight=53*scale;
   const positions=new Map();
   rows.forEach((row,index)=>{
-    const ordered=language==="fa" ? [...row].reverse() : row;
-    ordered.forEach((id,column)=>{
-      const x=width/2+(column-(row.length-1)/2)*cell*scale;
-      const y=(height-naturalHeight*scale)/2+(margin+index*rowHeight+30)*scale;
+    const ordered=language==="fa" ? [...row.positions].reverse() : row.positions;
+    ordered.forEach(({id,x:column})=>{
+      const offset = (column-row.width/2)*scale;
+      const x = width/2+(language==="fa"?-offset:offset);
+      const y=(height-naturalHeight*scale)/2+(margin+index*wholeRowHeight)*scale;
       positions.set(id,{x,y,index});
       const person=personById(id);
       const name=localized(person.n);
@@ -325,6 +535,7 @@ function drawWholeTree() {
           item.classList.toggle("is-selected",selected);
           item.setAttribute("aria-pressed",String(selected));
         });
+        paintWholeConnections(ctx,connections,width,height,scale);
         renderProfile();
         if (!expanded && matchMedia("(max-width: 800px)").matches) $("profile").scrollIntoView({block:"nearest"});
       });
@@ -339,30 +550,12 @@ function drawWholeTree() {
       if(scale>=.53 && person.born)content.append(create("span","node-date",year(person.born)));
       if(scale>=.63)node.append(avatar(person));
       node.append(content);
-      scene.append(node);
+      fragment.append(node);
     });
   });
-  ctx.beginPath();
-  for (const family of familyLinks) {
-    const parents=family.parents.map(id=>positions.get(id));
-    const children=family.children.map(id=>positions.get(id));
-    if (!parents.length) continue;
-    if(parents.length===2 && parents[0].index===parents[1].index && Math.abs(parents[0].x-parents[1].x)<cell*scale*1.1){
-      const [left,right]=parents.map(p=>p.x).sort((a,b)=>a-b);
-      ctx.moveTo(left+nodeWidth/2,parents[0].y+nodeHeight/2);
-      ctx.lineTo(right-nodeWidth/2,parents[0].y+nodeHeight/2);
-    }
-    if (!children.length) continue;
-    const startY=Math.max(...parents.map(p=>p.y))+nodeHeight;
-    const nearestY=Math.min(...children.map(p=>p.y));
-    const lineY=startY+(nearestY-startY)*.44;
-    const columns=[...parents,...children].map(p=>p.x);
-    for(const parent of parents){ctx.moveTo(parent.x,parent.y+nodeHeight);ctx.lineTo(parent.x,lineY);}
-    ctx.moveTo(Math.min(...columns),lineY);
-    ctx.lineTo(Math.max(...columns),lineY);
-    for(const child of children){ctx.moveTo(child.x,lineY);ctx.lineTo(child.x,child.y);}
-  }
-  ctx.stroke();
+  const connections = wholeTreeRoutes(familyLinks,positions,scale,wholePairStep,nodeWidth,nodeHeight,wholeRowHeight);
+  paintWholeConnections(ctx,connections,width,height,scale);
+  scene.replaceChildren(fragment);
   $("zoom-value").textContent=formatNumber(Math.round(scale*100))+"%";
 }
 function drawTree() {
@@ -380,14 +573,14 @@ function drawTree() {
   const height = Math.max(487,Math.ceil(460*zoom));
   scene.style.width = width + "px";
   scene.style.height = height + "px";
-  scene.replaceChildren();
+  const fragment = document.createDocumentFragment();
   const canvas = create("canvas");
   const pixelRatio = Math.min(devicePixelRatio || 1, 2);
   canvas.width = width*pixelRatio;
   canvas.height = height*pixelRatio;
   canvas.style.width = width + "px";
   canvas.style.height = height + "px";
-  scene.append(canvas);
+  fragment.append(canvas);
   const ctx = canvas.getContext("2d");
   ctx.scale(pixelRatio,pixelRatio);
   ctx.lineWidth = Math.max(1.3,zoom*1.65);
@@ -402,7 +595,7 @@ function drawTree() {
     const label = create("span","gen-label",t(["parents","generation","children"][row]));
     label.style.top = (rowTop-22) + "px";
     label.style.left = (rowLeft + 2) + "px";
-    scene.append(label);
+    fragment.append(label);
     ordered.forEach((id,i) => {
       const person = personById(id);
       const x = Math.round(rowLeft + i*(nodeWidth+gap));
@@ -425,7 +618,7 @@ function drawTree() {
       block.append(create("span","node-name",localized(person.n)));
       if (person.born) block.append(create("span","node-date",year(person.born)));
       node.append(avatar(person),block);
-      scene.append(node);
+      fragment.append(node);
     });
   });
   function segment(x1,y1,x2,y2) { ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); }
@@ -447,6 +640,7 @@ function drawTree() {
     for (const child of cs) segment(child.x,joinY,child.x,child.y);
   }
   ctx.stroke();
+  scene.replaceChildren(fragment);
   $("zoom-value").textContent = formatNumber(Math.round(zoom*100)) + "%";
 }
 function renderProfile() {
@@ -662,8 +856,8 @@ async function init() {
   $("join").onclick=openJoin;
   $("share").onclick=openShare;
   $("close-dialog").onclick=()=>$("dialog").close();
-  $("find-person").onclick=async()=>{
-    if (expanded) await exitChartFullscreen();
+  $("find-person").onclick=()=>{
+    if (expanded) exitChartFullscreen();
     showView("people");
     $("search").focus();
   };
@@ -673,6 +867,7 @@ async function init() {
   $("reset").onclick=()=>{if(confirm(t("confirmReset"))){changes=pendingSeed();persist();toast(t("resetDone"));}};
   const diagram = $("diagram");
   const scene = $("scene");
+  enableMousePan(diagram);
   function adjustZoom(multiplier,point) {
     const whole = treeMode==="whole";
     const base = whole && wholeFit ? wholeFitScale : zoom;
@@ -713,22 +908,11 @@ async function init() {
   $("branch-mode").onclick=()=>setTreeMode("branch");
   $("whole-mode").onclick=()=>setTreeMode("whole");
   $("fullscreen").onclick=toggleFullscreen;
-  document.addEventListener("fullscreenchange",()=>{
-    if (document.fullscreenElement === $("chart")) {
-      if (!expanded) exitChartFullscreen();
-    } else {
-      setExpanded(false);
-    }
+  $("chart-screen").addEventListener("cancel",event=>{
+    event.preventDefault();
+    exitChartFullscreen();
   });
-  document.addEventListener("keydown",event=>{
-    if(event.key==="Escape" && expanded) exitChartFullscreen();
-  });
-  let lastSize;
-  new ResizeObserver(entries=>{
-    const {width,height}=entries[0].contentRect;
-    const size=width+"x"+height;
-    if(view==="tree" && width && height && size!==lastSize){lastSize=size;drawTree();fitTree();}
-  }).observe(diagram);
+  window.addEventListener("resize",scheduleChartResize);
   translate();
   showView("tree");
   requestAnimationFrame(fitTree);

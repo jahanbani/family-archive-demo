@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f4ed">
 <title>Family Archive</title>
-<link rel="stylesheet" href="./style.css?v=2">
-<script src="./app.js?v=2" type="module"></script>
+<link rel="stylesheet" href="./style.css?v=5">
+<script src="./app.js?v=5" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -31,7 +31,7 @@
   <div id="workspace">
     <div id="tree-view" class="tree-layout">
       <section class="chart panel" id="chart" aria-labelledby="chart-title">
-        <div class="chart-head"><div><h2 id="chart-title" data-t="tree">Family tree</h2><p data-t="chartHint">Select a person to explore their story.</p></div><div class="chart-actions"><div class="view-toggle" role="group"><button type="button" id="branch-mode" aria-pressed="true" data-t="branch">Branch</button><button type="button" id="whole-mode" aria-pressed="false" data-t="whole">Whole tree</button></div><button type="button" id="find-person" class="outline small"><span data-icon="search"></span><span data-t="find">Find a person</span></button><button type="button" id="fullscreen" class="outline small" aria-label="Fullscreen"><span data-icon="fullscreen"></span></button></div></div>
+        <div class="chart-head"><div><h2 id="chart-title" data-t="tree">Family tree</h2><p data-t="chartHint">Select a person to explore their story.</p></div><div class="chart-actions"><div class="view-toggle" role="group"><button type="button" id="branch-mode" aria-pressed="true" data-t="branch">Branch</button><button type="button" id="whole-mode" aria-pressed="false" data-t="whole">Whole tree</button></div><button type="button" id="find-person" class="outline small"><span data-icon="search"></span><span data-t="find">Find a person</span></button><button type="button" id="fullscreen" class="outline small" aria-label="Fullscreen"><span data-icon="fullscreen"></span><span id="fullscreen-label">Fullscreen</span></button></div></div>
         <div class="diagram" id="diagram" aria-label="Family relationships">
           <div class="scene" id="scene"></div>
         </div>
@@ -51,6 +51,7 @@
   </div>
   <footer class="site-footer"><span data-t="prototype">Interactive prototype · Changes stay in this browser</span><button id="reset" type="button" class="quiet" data-t="reset">Reset demo activity</button></footer>
 </main>
+<dialog id="chart-screen" aria-labelledby="chart-title"></dialog>
 <dialog id="dialog"><div class="modal-head"><h2 id="dialog-title"></h2><button class="quiet close" id="close-dialog" type="button" aria-label="Close">×</button></div><div id="dialog-body"></div></dialog>
 <div id="toast" role="status" class="toast" hidden></div>
 </body>
