@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f4ed">
+<title>Family Archive</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
+<header class="site-header"><div class="bar">
+  <a href="./" class="brand" aria-label="Family Archive"><span class="brand-mark" data-icon="tree"></span><span data-t="brand">Family Archive</span></a>
+  <nav aria-label="Main navigation" id="navigation">
+    <button type="button" class="nav-item active" data-view="tree"><span data-icon="tree"></span><span data-t="tree">Family tree</span></button>
+    <button type="button" class="nav-item" data-view="people"><span data-icon="people"></span><span data-t="people">People</span></button>
+    <button type="button" class="nav-item" data-view="review"><span data-icon="check"></span><span data-t="review">Review</span><span id="review-count" class="badge">1</span></button>
+  </nav>
+  <div class="header-actions"><button type="button" id="join" class="quiet"><span data-icon="key"></span><span data-t="join">Join a family</span></button><button type="button" id="language" class="language" aria-label="فارسی" lang="fa">فارسی</button></div>
+</div></header>
+<main id="main" class="shell">
+  <div class="intro">
+    <div>
+      <div class="status"><span></span><span id="workspace-status">Sample family</span></div>
+      <h1 id="family-name" dir="auto">The Darvishi family</h1>
+      <p id="family-meta"></p>
+    </div>
+    <div class="intro-actions"><button id="local" type="button" class="quiet" hidden><span data-icon="archive"></span><span data-t="local">My imported tree</span></button><button id="share" type="button" class="outline"><span data-icon="link"></span><span data-t="share">Share tree</span></button></div>
+  </div>
+  <div id="workspace">
+    <div id="tree-view" class="tree-layout">
+      <section class="chart panel" aria-labelledby="chart-title">
+        <div class="chart-head"><div><h2 id="chart-title" data-t="tree">Family tree</h2><p data-t="chartHint">Select a person to explore their story.</p></div><button type="button" id="find-person" class="outline small"><span data-icon="search"></span><span data-t="find">Find a person</span></button></div>
+        <div class="diagram" id="diagram" aria-label="Family relationships">
+          <div class="scene" id="scene"></div>
+        </div>
+        <div class="chart-footer"><div class="legend"><span class="legend-dot"></span><span data-t="selected">Selected person</span></div><div class="zoom"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-value">100%</span><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-reset" aria-label="Reset zoom"><span data-icon="fit"></span></button></div></div>
+      </section>
+      <aside class="panel profile" id="profile" aria-label="Person profile"></aside>
+    </div>
+    <section id="people-view" class="panel work-panel" hidden>
+      <div class="work-heading"><div><h2 data-t="directory">People in this tree</h2><p data-t="searchHint">Search in English or Persian.</p></div><label class="search"><span data-icon="search"></span><input id="search" type="search" data-placeholder="find" aria-label="Find a person"></label></div>
+      <div id="people-list" class="people-list"></div>
+    </section>
+    <section id="review-view" class="panel work-panel" hidden>
+      <div class="work-heading"><div><h2 data-t="reviewTitle">Review changes</h2><p data-t="reviewHint">A second family member reviews each proposal.</p></div><label class="reviewer"><span data-t="acting">Demo role</span><select id="actor"><option value="mina">Mina</option><option value="navid">Navid</option></select></label></div>
+      <div id="review-list"></div>
+      <h3 class="history-heading" data-t="history">Activity history</h3><div id="history-list"></div>
+    </section>
+  </div>
+  <footer class="site-footer"><span data-t="prototype">Interactive prototype · Changes stay in this browser</span><button id="reset" type="button" class="quiet" data-t="reset">Reset demo activity</button></footer>
+</main>
+<dialog id="dialog"><div class="modal-head"><h2 id="dialog-title"></h2><button class="quiet close" id="close-dialog" type="button" aria-label="Close">×</button></div><div id="dialog-body"></div></dialog>
+<div id="toast" role="status" class="toast" hidden></div>
+</body>
+</html>
+
